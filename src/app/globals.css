@@ -1,0 +1,780 @@
+@import "tailwindcss";
+
+/*
+  테마 변수 — 라이트(ELDO_DESIGN_1 sohub 팔레트) / 다크(ELDO_DESIGN_4 walrus 팔레트)
+  data-theme 속성으로 전환되며 아래 @theme inline 이 Tailwind 토큰으로 매핑한다.
+  Theme variables — light (ELDO_DESIGN_1 sohub palette) / dark (ELDO_DESIGN_4 walrus palette).
+  Switched via the data-theme attribute; @theme inline below maps them to Tailwind tokens.
+*/
+:root {
+  --bg: #ffffff;
+  --ink: #0c1016;
+  /* 라운드탑 콘텐츠 패널 / rounded-top content panel */
+  --panel: #f1f3f7;
+  /* 패널 위 카드 표면 / card surface above the panel */
+  --panel-2: #ffffff;
+  /* 헤어라인 보더 / hairline border */
+  --line: #e1e6ed;
+  /* 흐린 라벨·채움 전 텍스트 / faint labels & pre-fill text */
+  --muted: #b6c0c6;
+  /* 읽히는 보조 본문 / readable secondary body text */
+  --soft: #5b6772;
+  /* ELDO 인디고 액센트 / ELDO indigo accent */
+  --accent: #3a32d4;
+  --accent-bright: #5b50e8;
+  /* 워드마크 그라데이션 단계 / wordmark gradient stops */
+  --grad-from: #0c1016;
+  --grad-mid: #4338ca;
+  --grad-end: #696ef3;
+}
+
+[data-theme="dark"] {
+  --bg: #050507;
+  --ink: #f5f3ef;
+  --panel: #0d0d10;
+  --panel-2: #15151a;
+  --line: #26262c;
+  --muted: #4a4a53;
+  --soft: #8b8b93;
+  --accent: #8f8af4;
+  --accent-bright: #a5a1f8;
+  --grad-from: #f5f3ef;
+  --grad-mid: #8f8af4;
+  --grad-end: #696ef3;
+}
+
+/*
+  Tailwind v4 디자인 토큰 — 테마 변수를 그대로 참조해 유틸리티가 테마를 따라간다
+  Tailwind v4 design tokens — reference the theme variables so utilities follow the theme
+*/
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+
+  /* 본문 = Space Grotesk(DESIGN_4) / 디스플레이 = Archivo(DESIGN_1) */
+  /* body = Space Grotesk (DESIGN_4) / display = Archivo (DESIGN_1) */
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-grotesk), sans-serif;
+
+  --radius-card: 24px;
+  --radius-card-lg: 48px;
+  --radius-pill: 9999px;
+}
+
+/*
+  기본 스타일 — 배경/텍스트 색, 폰트, 네이티브 스크롤바 숨김(커스텀 스크롤바 사용)
+  Base styles — background/text color, font, hide native scrollbar (custom scrollbar used)
+*/
+html {
+  background-color: var(--bg);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  /* 테마 전환 시 부드러운 색 전이 / smooth color transition on theme switch */
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+body {
+  scrollbar-width: none;
+}
+
+/*
+  한국어 모드 줄바꿈 — 음절 중간이 아닌 어절(단어) 단위로만 줄이 바뀌도록.
+  영어(:lang(en))에는 적용되지 않아 영어 줄바꿈은 기존 그대로 유지된다.
+  Korean line breaking — break only between words (eojeol), never mid-syllable.
+  Not applied to English (:lang(en)), so English wrapping is untouched.
+*/
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/*
+  클릭 가능한 요소 커서 — Tailwind v4부터 버튼 기본 커서가 default라
+  메뉴·구독 버튼 등에서 포인터가 뜨지 않으므로 전역으로 통일
+  Clickable-element cursor — Tailwind v4 made the button default cursor "default",
+  so menus/subscribe buttons showed no pointer; unified globally here
+*/
+@layer base {
+  a,
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* 테마를 따라가는 표면들의 색 전이 / color transition for theme-following surfaces */
+.theme-surface {
+  transition: background-color 0.45s ease, border-color 0.45s ease,
+    color 0.45s ease;
+}
+
+/* Lenis 부드러운 스크롤 권장 설정 / Recommended setup for Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/*
+  디스플레이 헤딩 — Archivo 헤비 그로테스크, 타이트 트래킹 (DESIGN_1 감성)
+  Display heading — Archivo heavy grotesque with tight tracking (DESIGN_1 mood)
+*/
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+}
+
+/*
+  스크롤 연동 텍스트 색 채움 — 기본은 흐린 회색, 채워지면 잉크색.
+  GSAP은 --fill-progress(0→1)만 스크럽하고 실제 색은 color-mix가 현재 테마
+  변수로 계산한다 → 테마 전환 시 GSAP 재초기화 없이도 색이 테마를 따라간다.
+  Scroll-linked text fill — defaults to muted grey, fills to ink color.
+  GSAP scrubs only --fill-progress (0→1); color-mix derives the actual color from
+  live theme vars, so the fill follows the theme without re-initializing GSAP.
+*/
+@property --fill-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.fill-word {
+  --fill-progress: 0;
+  color: color-mix(
+    in srgb,
+    var(--ink) calc(var(--fill-progress) * 100%),
+    var(--muted)
+  );
+  transition: none;
+  display: inline-block;
+}
+
+/*
+  ELDO 워드마크 그라데이션 — 테마 변수 기반(라이트: 잉크→인디고, 다크: 크림→인디고)
+  ELDO wordmark gradient — theme-variable based (light: ink→indigo, dark: cream→indigo)
+*/
+.eldo-gradient-text {
+  background-image: linear-gradient(
+    90deg,
+    var(--grad-from) 0%,
+    var(--grad-from) 25%,
+    var(--grad-mid) 75%,
+    var(--grad-end) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/*
+  알약형 CTA — DESIGN_4의 pill 버튼을 테마 토큰으로 이식
+  Pill CTA — DESIGN_4's pill button mapped onto theme tokens
+*/
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-pill);
+  padding: 0.7rem 1.4rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.pill-outline {
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.pill-outline:hover {
+  background-color: var(--ink);
+  color: var(--bg);
+}
+
+.pill-solid {
+  background-color: var(--ink);
+  color: var(--bg);
+}
+
+.pill-solid:hover {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/*
+  우측 커스텀 스크롤 진행 바 — DESIGN_1 sohub 스타일(높이/위치는 JS에서 갱신)
+  Custom scroll progress bar on the right — DESIGN_1 sohub style (height/offset set in JS)
+*/
+.scroll-progress-track {
+  position: fixed;
+  top: 14px;
+  right: 0;
+  bottom: 14px;
+  width: 6px;
+  border-radius: 9999px;
+  background-color: transparent;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.scroll-progress-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  border-radius: 9999px;
+  background-color: var(--ink);
+  will-change: transform, height;
+}
+
+/*
+  마퀴(흐르는 키워드 밴드) — 무한 가로 스크롤 (DESIGN_4)
+  Marquee (flowing keyword band) — infinite horizontal scroll (DESIGN_4)
+*/
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* 트랙은 동일한 두 그룹으로 구성 → -50% 이동 시 이음새 없이 반복
+       The track is two identical groups → translating -50% loops seamlessly */
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  /* 콘텐츠 너비로 강제 — 부모 폭에 갇혀 줄바꿈되는 것을 방지
+     force content width — prevents wrapping when clamped to the parent width */
+  width: max-content;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  will-change: transform;
+  animation: marquee var(--marquee-duration, 28s) linear infinite;
+}
+
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
+
+.marquee-group {
+  display: flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+/* 마퀴 호버 시 일시정지 / pause marquee on hover */
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* 텍스트 줄 단위 등장 마스크 / line-by-line reveal mask for text */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+}
+
+.reveal-line > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/*
+  외곽선 타이포 — DESIGN_3 키네틱 배너의 아웃라인 스타일, 테마 잉크색을 따라감
+  Outline typography — DESIGN_3 kinetic-banner outline style, follows the theme ink color
+*/
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+  /* 테마 전환 시 다른 텍스트와 같은 곡선으로 색 전이 — 스냅 플리커 방지 */
+  /* stroke color follows the same curve as other text on theme switch — no snap flicker */
+  transition: -webkit-text-stroke-color 0.45s ease;
+}
+
+/*
+  강점(역량) 카드 호버 강조 — 인디고 링 + 떠 있는 그림자 글로우
+  Capability-card hover emphasis — indigo ring + floating shadow glow
+*/
+.cap-card {
+  transition: box-shadow 0.5s ease;
+}
+
+.cap-card:hover {
+  /* 톤다운 — 은은한 1px 링과 절제된 그림자 / toned down — a subtle 1px ring and restrained shadow */
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent),
+    0 20px 50px -32px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/*
+  분류 카드 반전 와이프 — 호버 대기 시간을 어두운 accent 면이 좌→우로 차오르는
+  것으로 정직하게(linear) 시각화한다. 100% 도달 = 모달 오픈(JS 타이머와 동일 상수).
+  이탈 시 0.22s로 빠르게 되감고, 색은 --card-wipe-color로 교체 가능.
+  glow/그림자 없이 평평하고 깔끔하게. 순수 장식이므로 aria-hidden으로 렌더된다.
+  Classification-card invert wipe — the hover dwell is visualized honestly (linear)
+  by a dark accent plane filling left→right. 100% = the modal opens (same constant
+  as the JS timer). Rewinds in 0.22s on leave; the color swaps via --card-wipe-color.
+  Flat and clean — no glow or shadows. Purely decorative (rendered aria-hidden).
+*/
+:root {
+  /* 반전 와이프 색 — 풀블랙이 아닌 살짝 채도 있는 딥 네이비 / not pure black: a deep, slightly saturated navy */
+  --card-wipe-color: #1a1d2e;
+  /* 와이프(=호버 오픈 대기) 시간 — ContentPanel의 HOVER_OPEN_MS와 반드시 동기 */
+  /* wipe (= hover-open dwell) duration — MUST match HOVER_OPEN_MS in ContentPanel */
+  --card-wipe-ms: 1400ms;
+}
+
+.card-wipe {
+  position: absolute;
+  inset: 0;
+  background: var(--card-wipe-color);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  /* 이탈 시 빠른 되감기 / quick rewind on leave */
+  transition: transform 0.22s ease;
+}
+
+.group.is-charging .card-wipe {
+  transform: scaleX(1);
+  /* linear 고정 — 남은 대기 시간을 왜곡 없이 표현 / strictly linear — honest remaining time */
+  transition: transform var(--card-wipe-ms) linear;
+}
+
+/* 모션 최소화 — 와이프 생략, 대기 후 바로 오픈(JS 타이머는 그대로 동작) */
+/* reduced motion — skip the wipe; the JS timer still opens the modal after the dwell */
+@media (prefers-reduced-motion: reduce) {
+  .card-wipe {
+    display: none;
+  }
+}
+
+/* 와이프 위에 떠야 하는 장식 오버레이 / decorative overlays that ride above the wipe */
+.card-spotlight,
+.card-open-wrap {
+  z-index: 2;
+}
+
+/*
+  ↗ 배지 충전 링 — 호버 2초 동안 배지 둘레를 따라 원형 게이지가 차오른다.
+  @property로 등록한 각도 변수를 transition해 conic-gradient를 부드럽게 회전.
+  Badge charge ring — a circular gauge fills around the badge over the 2s hover.
+  The @property-registered angle variable transitions, sweeping the conic-gradient.
+*/
+@property --charge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.card-open-badge::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    rgba(255, 255, 255, 0.95) var(--charge-angle),
+    rgba(255, 255, 255, 0.18) var(--charge-angle)
+  );
+  /* 가운데를 비워 링만 남긴다 / hollow the center, leaving only the ring */
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3.5px),
+    #000 calc(100% - 2.5px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3.5px),
+    #000 calc(100% - 2.5px)
+  );
+  opacity: 0;
+  transition: --charge-angle 0.25s ease, opacity 0.2s ease;
+}
+
+.group.is-charging .card-open-badge::before {
+  --charge-angle: 360deg;
+  opacity: 1;
+  /* 와이프와 동일 시간으로 동기 / synced to the wipe duration */
+  transition: --charge-angle var(--card-wipe-ms) linear, opacity 0.2s ease;
+}
+
+/*
+  커서 추적 스포트라이트 — 분류 카드 위에서 마우스 위치를 따라다니는 라디얼 글로우
+  Cursor-tracking spotlight — a radial glow that follows the mouse over classification cards
+*/
+.card-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  /* 부드러운 코어 + 넓게 퍼지는 인디고 헤일로 — 경계 없이 자연스럽게 스며드는 광원 */
+  /* soft core + wide indigo halo — an edgeless light that melts into the card */
+  background:
+    radial-gradient(
+      260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.06) 45%,
+      transparent 72%
+    ),
+    radial-gradient(
+      560px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(165, 161, 248, 0.18),
+      transparent 82%
+    );
+  transition: opacity 0.5s ease;
+}
+
+.group:hover .card-spotlight {
+  opacity: 1;
+}
+
+.card-open-wrap {
+  position: absolute;
+  top: 1.75rem;
+  right: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.card-open-badge {
+  position: relative;
+  display: flex;
+  height: 44px;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  transition: transform 0.4s ease, filter 0.4s ease, background-color 0.4s ease;
+}
+
+.group.is-charging .card-open-badge {
+  background-color: rgba(255, 255, 255, 0.26);
+}
+
+/* 호버 시 배지 확대 + 글로우 — 충전 중임을 강조 / badge grows + glows on hover — charging emphasis */
+.group.is-charging .card-open-badge {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
+}
+
+/* "여는 중" 라벨 — 호버 시에만 표시 / "Opening" label — shown only while hovering */
+.card-open-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.group.is-charging .card-open-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card-open-badge .card-open-arrow {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+  transition: transform 0.4s ease;
+}
+
+.group.is-charging .card-open-arrow {
+  transform: translate(1px, -1px);
+}
+
+/*
+  구독 모달 입력 — 브라우저 자동완성(autofill)이 배경을 강제로 칠하는 것을 차단.
+  배경색 전이를 사실상 무한 지연시켜 원래의 반투명 배경을 유지하고,
+  자동완성 글자색도 흰색으로 고정한다.
+  Subscribe-modal inputs — block the browser's forced autofill background.
+  An effectively infinite background-color transition keeps the original
+  translucent background, and the autofill text color stays white.
+*/
+.subscribe-input:-webkit-autofill,
+.subscribe-input:-webkit-autofill:hover,
+.subscribe-input:-webkit-autofill:focus {
+  transition: background-color 9999999s ease-out 0s;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+}
+
+/*
+  모달 CSS 스타필드 — 타일링된 라디얼 점들로 즉시 표시되는 배경 별.
+  WebGL 파티클(초기화 ~40ms)이 정지 구간에 준비될 때까지의 공백을 메운다
+  Modal CSS starfield — instantly-visible background stars from tiled radial dots.
+  Bridges the gap until the WebGL particles (~40ms init) arrive in the still window
+*/
+.modal-stars {
+  background-image:
+    radial-gradient(1.2px 1.2px at 18% 24%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 64% 12%, rgba(255, 255, 255, 0.38) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 58%, rgba(255, 255, 255, 0.42) 50%, transparent 100%),
+    radial-gradient(1px 1px at 36% 72%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 8% 86%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 52% 44%, rgba(255, 255, 255, 0.3) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 92% 30%, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 8%, rgba(255, 255, 255, 0.33) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 72% 88%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+  background-size: 340px 320px;
+  background-repeat: repeat;
+}
+
+/*
+  모달 내부 스크롤 영역 — 얇은 커스텀 스크롤바
+  Modal scroll area — thin custom scrollbar
+*/
+.modal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+.modal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+}
+
+.modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/*
+  마켓 카드 호버 색 전이 통일 — 배경은 0.45s로 어두워지는데 자식 텍스트 색이
+  즉시 스냅되면 흰 글자가 밝은 배경 위에서 한순간 사라지는 플리커가 생긴다.
+  카드 내 모든 색 변화 요소를 같은 곡선으로 묶어 제거.
+  Unified market-card hover color transition — if child text snaps instantly while
+  the background fades over 0.45s, white text vanishes against the still-light
+  backdrop for a beat (flicker). Bind every color change to the same curve.
+*/
+.market-card,
+.market-card p,
+.market-card h3,
+.market-card span,
+.market-card svg {
+  transition:
+    color 0.45s ease,
+    background-color 0.45s ease,
+    border-color 0.45s ease;
+}
+
+/*
+  솔루션 컬럼 글로우 — 솔루션 측을 문제 측보다 도드라지게 하는 인디고 광원
+  Solution-column glow — an indigo light source that lifts the solution side over the problem side
+*/
+.solution-glow {
+  background: radial-gradient(
+    55% 45% at 50% 40%,
+    color-mix(in srgb, var(--accent) 22%, transparent) 0%,
+    transparent 72%
+  );
+  filter: blur(14px);
+}
+
+/*
+  구독 CTA — 인디고 그라데이션 + 숨쉬는 글로우 + 주기적 시머 스윕으로
+  페이지에서 가장 강하게 시선을 끄는 버튼
+  Subscribe CTA — indigo gradient + breathing glow + periodic shimmer sweep,
+  the single most eye-catching button on the page
+*/
+.subscribe-cta {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(
+    120deg,
+    var(--accent),
+    var(--accent-bright),
+    var(--accent)
+  );
+  background-size: 200% 100%;
+  animation:
+    subscribe-glow 2.4s ease-in-out infinite,
+    subscribe-gradient 6s linear infinite;
+}
+
+/* 주기적으로 버튼을 가로지르는 시머 광선 / the shimmer beam sweeping across periodically */
+.subscribe-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: subscribe-shimmer 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes subscribe-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent),
+      0 18px 55px -12px color-mix(in srgb, var(--accent) 75%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent),
+      0 18px 70px -8px color-mix(in srgb, var(--accent) 90%, transparent);
+  }
+}
+
+@keyframes subscribe-gradient {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes subscribe-shimmer {
+  0%,
+  55% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/*
+  섹션 라벨 칩 — 액센트 점이 깜빡이는 알약형 라벨 (강조용)
+  Section label chip — pill label with a pulsing accent dot (for emphasis)
+*/
+.label-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.label-chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  animation: chip-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes chip-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+/*
+  푸터(잉크색 반전 블록) 진입 시 고정 헤더 페이드아웃 — 푸터 경계선이 헤더를 가로지르면
+  어떤 색을 써도 절반이 묻히므로, 푸터엔 동일 내비가 있어 헤더를 숨기는 것이 가장 깔끔하다.
+  스크롤 thumb은 푸터 구간에서 배경색으로 반전. html.over-footer는 SmoothScroll이 갱신.
+  Fade the fixed header out over the footer (inverted ink block) — the footer boundary
+  crossing the header makes any color half-invisible, and the footer carries the same nav,
+  so hiding the header is the cleanest answer. The scrollbar thumb inverts to the bg color.
+  The html.over-footer class is updated by SmoothScroll.
+*/
+header {
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+html.over-footer header {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 로고는 차이 블렌드로 자가 반전하므로 over-footer 색 보정 불필요 */
+/* The logo self-inverts via the difference blend, so no over-footer color fix is needed */
+html.over-footer .scroll-progress-thumb {
+  background-color: var(--bg);
+}
+
+.scroll-progress-thumb {
+  transition: background-color 0.35s ease;
+}
+
+/*
+  키보드 포커스 — 브랜드 인디고 아웃라인으로 통일
+  Keyboard focus — unified brand-indigo outline
+*/
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/*
+  모션 최소화 설정 존중 — 장식성 무한 애니메이션을 끈다
+  Respect reduced-motion — disable decorative infinite animations
+*/
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .label-chip::before,
+  .subscribe-cta,
+  .subscribe-cta::after {
+    animation: none;
+  }
+}
